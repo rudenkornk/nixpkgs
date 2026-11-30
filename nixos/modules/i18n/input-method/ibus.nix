@@ -7,7 +7,11 @@
 let
   imcfg = config.i18n.inputMethod;
   cfg = imcfg.ibus;
-  ibusPackage = pkgs.ibus-with-plugins.override { plugins = cfg.engines; };
+  xkb = config.services.xserver.xkb;
+  ibusPackage = pkgs.ibus-with-plugins.override {
+    plugins = cfg.engines;
+    xkbRules = if xkb.extraLayouts == { } then null else "${xkb.dir}/rules/evdev.xml";
+  };
   ibusEngine = lib.types.mkOptionType {
     name = "ibus-engine";
     inherit (lib.types.package) descriptionClass merge;
